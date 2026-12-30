@@ -17,7 +17,8 @@ per project.
    bundled manifest is the single source of truth for the file list. It copies two
    layers and then self-checks:
 
-   - **The template** (the authorable content): empty `company/`, a
+   - **The template** (the authorable content): empty `company/` (including
+     `_terms-template.yaml`, copied to `company/terms.yaml` only if a word is contested), a
      `_domain-template/` with `metrics/`, root `methods/`, `entities/`,
      `evals/seeds/`, `AGENTS.md`, `CLAUDE.md`
      (consumption-first — how an agent answers questions from this repo),

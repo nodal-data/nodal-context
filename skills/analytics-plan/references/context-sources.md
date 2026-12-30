@@ -47,6 +47,18 @@ Read the normalized registry when available, so shared filters/parameters and
 transitive references agree across consumers. Otherwise expand the declared
 references explicitly and report any unavailable validation/matching capability.
 
+For every question, read `company/terms.yaml` if it exists. It records which metric
+a contested word means, by team:
+
+1. A measure named in the question wins.
+2. If the word stands alone (only plain words and dates around it), use the rule for
+   the asker's team, then the default. Always state the assumption.
+3. If the word is qualified, another team is named, or there is no rule, ask.
+
+Take the team from trusted identity, never from the question; if it is unknown, use
+the default or ask. A rule that points to a draft or blocked metric is not ready:
+ask rather than falling back to another rule.
+
 Always read structured metrics and `entities/*.yaml`, then domain entities.
 Honor measure, grouped mandatory filters, entity-group filters, parameters, grain,
 allowed dimensions, ratio policy and caveats. Methods live at `methods/<slug>.md`:
@@ -61,8 +73,9 @@ not use a draft pattern as governed query guidance.
 Governed use requires live authority evidence of protected human-reviewed merge
 at the exact source revision, current freshness checks, and ready dependencies.
 Authored status or a branch name is not proof. Missing/expired evidence prevents
-governance certification. A family or alias collision requires user selection, not a guessed
-default. Use seed IDs/IR metadata for structural matching only. Keep expected
+governance certification. Without an approved `company/terms.yaml` rule, a family or
+alias collision requires user selection, not a guessed default. Use seed IDs/IR
+metadata for structural matching only. Keep expected
 answers, seed variants and verified SQL out of answer generation; they belong to
 separate verification. Ciphertext availability is not a successful regression.
 

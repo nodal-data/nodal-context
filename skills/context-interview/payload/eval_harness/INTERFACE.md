@@ -27,6 +27,11 @@ seed domains must correspond to the chosen context source.
   Normalize both requested and allowed dimensions through that map, including
   nested filter fields. ACF supplies evidence only from complete, unambiguous
   manifest lineage; missing evidence never licenses guessed qualification.
+- `terms`: optional contested-term records: `term`, `aliases`, `choices`, `default`,
+  `by_team` and `reason`, with canonical metric IDs and per-rule readiness. The harness
+  has no asker identity, so extraction applies only a ready default; otherwise it
+  returns every choice. Matching treats an IR that still carries the bare word as
+  `ambiguous`. ACF supplies these from `company/terms.yaml`; an empty list changes nothing.
 - `context_components`: optional definitions/reference/reasoning/orientation
   components for the relation-driven document ladder.
 - `capabilities`: explicit `matching`, `methods` and/or `coverage` support.
@@ -48,7 +53,7 @@ seed sources to adopt ACF configuration or approval schemas.
 ## Answering and routing
 
 When matching is supported, inject mode independently extracts question IR from
-the question and definitions. It excludes the evaluated seed and its variants
+the question, definitions and any contested terms. It excludes the evaluated seed and its variants
 from retrieval. Unsupported adapters keep their ordinary context text and do not
 claim ACF routing/coverage. Ambiguous or unresolved semantics are surfaced.
 

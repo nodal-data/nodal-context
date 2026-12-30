@@ -51,6 +51,7 @@ class NCR:
     context_components: dict = field(default_factory=dict)
     capabilities: set = field(default_factory=set)
     diagnostics: list = field(default_factory=list)
+    terms: list = field(default_factory=list)  # optional contested-term records
 
     def domains(self):
         names = set(self.context_by_domain) | {s.domain for s in self.seeds}

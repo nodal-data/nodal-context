@@ -58,6 +58,18 @@ multiple rows); compare by keys rather than row order. Declare nonnegative
 comparison; nulls and nonnumeric values always compare exactly. A live number
 without pinned inputs is not durable ground truth.
 
+## Contested terms
+
+For a word in `company/terms.yaml`, seed what should happen when the asker's team is
+unknown, because the harness has no asker identity:
+
+- With a default: a plain question with the default metric's IR. Require the answer
+  to state the assumption.
+- With no default: a `negative` seed, `reason: unresolved_semantics`.
+
+Do not name a team in the question to test a team rule. Naming a team means "ask",
+so it tests something else. Note team rules as untested by the harness.
+
 ## Record metric or method IR
 
 Confirmed positive metric/method seeds require IR. Use exactly one target:

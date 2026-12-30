@@ -76,6 +76,7 @@ class Registry:
         self.governance = {}
         self.dimension_checks = []
         self.fragment_origins = {}
+        self.teams, self.term_rules = {}, []
 
     @property
     def errors(self):
@@ -136,6 +137,10 @@ class Registry:
                     self.readiness(node, code, field, message, target.id)
 
     def add(self, kind, path, data, body=""):
+        if kind == "terms":
+            from .terms import add_terms
+            add_terms(self, data)
+            return
         parts = PurePosixPath(path).parts
         domain = parts[1] if parts[0] == "domains" else data.get("domain", "")
         if kind == "domain":
@@ -177,9 +182,13 @@ class Registry:
         return self.nodes.get(key)
 
     def lookup(self, reference, domain, kind="metric"):
-        """Question-only lookup, including ambiguous aliases. No fuzzy match."""
+        """Question-only lookup, including ambiguous aliases and contested terms. No fuzzy match."""
         node = self.resolve(reference, domain, kind)
         candidates = set(self.aliases.get((domain, text_key(reference)), set()))
+        if kind == "metric":
+            for name, rule in self.term_rules:
+                if text_key(reference) in {text_key(w) for w in [name, *rule.get("aliases", [])]}:
+                    candidates.update("metric:" + choice for choice in rule["choices"])
         if node:
             candidates.add(node.id)
         return sorted(candidates)
@@ -473,6 +482,11 @@ class Registry:
             }
         return out
 
+    def terms(self):
+        """Contested terms with canonical metric IDs and per-rule readiness."""
+        from .terms import term_records
+        return term_records(self)
+
     def seed_records(self):
         return [{**node.data, "status": node.effective_status, "id": node.id, "path": node.path,
                  "effective_status": node.effective_status, "approval_state": node.approval_state,
@@ -480,6 +494,7 @@ class Registry:
 
     def build(self):
         from .methods import check_method
+        from .terms import check_terms
         from .verified import contained, VerificationError
         try:
             contained(self.root, self.config.get("verified_sql", {}).get("decrypt_to", "evals/verified"), "evals/verified")
@@ -523,6 +538,7 @@ class Registry:
                 for key in sorted(ids):
                     if not self.nodes[key].data.get("alias_notes"):
                         self.error("alias.ambiguous", self.nodes[key].path, "alias_notes", f"alias {alias!r} collides within {domain}; every owner needs alias_notes")
+        check_terms(self)
         self._cycles()
         changed = True
         while changed:
@@ -589,6 +605,8 @@ class Registry:
                 pending.extend(target.dependencies)
 
     def _prose_warnings(self):
+        from .terms import warn_prose_defaults
+        warn_prose_defaults(self)
         for domain in self.domains:
             ref = self.root / "domains" / domain / "reference.md"
             content = ref.read_text() if ref.is_file() else ""
@@ -616,6 +634,7 @@ class Registry:
             aliases = {key for _, key in self.aliases}
             aliases.update(text_key(a) for n in self.nodes.values() if n.kind == "entity"
                            for a in [n.data["name"], *n.data.get("aliases", [])])
+            aliases.update(text_key(w) for name, rule in self.term_rules for w in [name, *rule.get("aliases", [])])
             for heading in re.findall(r"^#{2,6}\s+(.+)$", glossary.read_text(), re.M):
                 if text_key(heading) not in aliases:
                     self.warn("prose.glossary_alias", "company/terminology.md", "", f"heading {heading!r} has no matching alias")

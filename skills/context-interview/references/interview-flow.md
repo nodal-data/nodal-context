@@ -117,8 +117,23 @@ Then:
    calendar quarter?").
 4. While eliciting, also ask "Are there terms that two teams define differently?" Add
    these to the same list (they're high-value — a guaranteed silent-failure source).
+5. **Contested words go in `company/terms.yaml`, not the glossary.** When a word means
+   two or more metrics, ask one at a time:
+   - "Which measures can '<word>' mean?" → `choices`. Each must be a captured metric;
+     if it isn't yet, keep a stub and finish the term when its domain is captured.
+   - "Which teams mean something different by it, and what does each mean?" → `teams`
+     and `by_team`.
+   - "If we don't know who's asking, is there a safe default, or should the agent
+     always ask?" → `default`, or nothing. **"Always ask" is a complete answer**:
+     record the choices alone and don't press for a default.
+   - With a default or team rule, "Why do they differ?" → `reason`.
 
-Write `terminology.md` as a glossary. Anything still unconfirmed stays proposed working-branch content
+   Never propose a default from popularity alone. Remove the word from the metrics'
+   `aliases`. In `terminology.md` keep only why the teams differ, and point to
+   `company/terms.yaml`. Copy `company/_terms-template.yaml` to start the file.
+   Emit seeds per `eval-seed-harvesting.md`, "Contested terms".
+
+Write `terminology.md` as a glossary of terms with one meaning. Anything still unconfirmed stays proposed working-branch content
 in a trailing comment until the analyst confirms it.
 
 ---
@@ -285,7 +300,8 @@ or `error`) and its reason. Repeated domain-local lineage, filters and parameter
 may live in `_shared.yaml`; expand them before reviewing each metric's actual
 constraints. A shared edit affects every consumer. Capture competing revenue
 definitions as an explicit mutual family and distinguish aliases; do not select
-a family member from popularity alone.
+a family member from popularity alone. The shared word itself goes in
+`company/terms.yaml` (§1), with a default, team rules, or "always ask".
 
 Use `open_decisions` to name unresolved questions and blocked metrics/methods.
 Stored confirmation of an owner does not make blocked targets ready. For measures

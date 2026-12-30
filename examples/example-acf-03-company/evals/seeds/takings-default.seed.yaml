@@ -1,0 +1,18 @@
+question: What were takings last quarter?
+intent: Takings stands alone and the asker's team is unknown, so use the approved default, billed revenue, and say so.
+domain: revenue
+provenance: generated
+expected:
+  kind: sql_shape
+  must_include:
+  - Select only measure_name = billed_revenue.
+  - State the assumption that takings means billed revenue.
+  must_exclude:
+  - Use collected_cash without being told the asker is in Treasury.
+ir:
+  metric: billed_revenue
+  time_window: last_quarter
+review_history:
+- status: confirmed
+  approver: fictional-example-reviewer
+  confirmed_at: '2026-10-01'

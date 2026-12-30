@@ -1,10 +1,7 @@
 name: gmv
 definition: Signed retail order value on order date, before the marketplace fee split.
 aliases:
-- revenue
 - gmv
-alias_notes:
-- 'Revenue is a split term: ask for one revenue_measures family member.'
 family:
   name: revenue_measures
   discriminator: measure_name

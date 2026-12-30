@@ -120,6 +120,7 @@ warehouse query or notebook execution is part of semantic lint.
 context.config.yaml
 SPEC.md, README.md, AUTHORING.md, AGENTS.md, CLAUDE.md
 company/{overview,terminology,org-structure}.md
+company/terms.yaml                     # optional contested terms
 entities/<group>.yaml
 domains/<domain>/domain.yaml
 domains/<domain>/{context,reference,known-issues}.md
@@ -222,11 +223,12 @@ definition field in `related` locations, including errors detected after expansi
 `family: {name,discriminator,siblings}` records metrics sharing a measure and
 other filters but differing on one mandatory discriminator constraint. Members
 must declare the same mutual family; the constraints must differ. Family or alias
-ambiguity asks the user to select a definition, never guesses a default.
+ambiguity follows "Contested terms" below: apply an approved rule if there is one,
+otherwise ask the user to select a definition. Never invent a default.
 
 Aliases live on metrics, methods and entities. Colliding metric/method aliases
 within a domain require `alias_notes` on every owner; notes do not remove the
-ambiguity. Glossary headings without a matching alias warn. Dependency references
+ambiguity. Glossary headings without a matching alias or contested term warn. Dependency references
 use canonical names, not aliases.
 
 `open_decisions: [{id,question,blocks}]` records unresolved choices. `blocks`
@@ -240,6 +242,57 @@ confirmed target supplies definition coverage, not generated executable SQL.
 Such metrics use optional top-level `allowed_dimensions`; expression metrics use
 only `expression.allowed_dimensions`. A ratio may reference deterministic-form
 components. Prose-only metrics have no deterministic definition coverage.
+
+## Contested terms
+
+`company/terms.yaml` is optional. It records which metric a contested word means,
+for whom. A repository without it behaves as before.
+
+```yaml
+teams:
+  stalls: Stall holders
+  accounts: Accounts
+terms:
+  takings:
+    choices: [market.gross_takings, market.net_takings]
+    default: market.gross_takings
+    by_team: {accounts: market.net_takings}
+    reason: Accounts reports takings after refunds.
+  turnover:
+    choices: [market.gross_takings, market.net_takings]
+```
+
+`teams` maps a team ID to its display name. Each term needs two or more `choices`,
+written as `<domain>.<metric>`. `aliases`, `default`, `by_team` and `reason` are
+optional; `reason` is required with a default or a team rule. A term with no default
+and no rule for the asker's team means: ask the user. That is a complete decision.
+
+Resolve a word in this order:
+
+1. A measure named in the question wins.
+2. If the word stands alone, use the rule for the asker's team, then the default.
+   Always state the assumption.
+3. If the word is qualified, another team is named, or there is no rule, ask.
+
+A word stands alone when only plain words and dates surround it: "What were takings
+last quarter?" does, "takings we banked" does not. The asker's team comes from
+trusted identity, never from the question. If the team is unknown, use the default
+or ask.
+
+Rules follow the same approval as metrics. A rule that points to a draft or blocked
+metric is not ready: do not apply it, and do not fall back to another rule. Ask. A
+blocked choice does not disable a rule that points to a different, ready metric.
+
+Validation rejects unknown fields, metrics and teams; a default or team rule outside
+`choices`; a term or alias repeated in any case; and a term or alias that is a
+metric's exact name. It also rejects one that is a metric alias, unless that metric
+is the term's default: remove the alias from the metric or make it the default.
+
+What belongs where: the rule goes in `terms.yaml`, once. Markdown keeps the
+explanation (why teams differ, what people get wrong) and points to it. Terms with
+one meaning stay in `terminology.md`. Validation warns when the glossary or a
+`reference.md` appears to give a default for a term covered here; prose cannot be
+checked reliably, so this never fails.
 
 ## Query patterns
 
@@ -379,7 +432,7 @@ and observed/seeded dimension combinations, not an unbounded power set. Missing
 queue means unknown demand. Reports include stale/orphan seeds, negatives,
 variants and queue depth and never write computed statistics into context.
 
-Structured definitions/entities are always read. The prose ladder adds:
+Structured definitions/entities and `company/terms.yaml` are always read. The prose ladder adds:
 `reference.md` for equivalent metrics; relevant `context.md` and method bodies
 for new slices, decompositions or methods; company overview and terminology for
 unresolved questions before escalation. Consumers without matching capability

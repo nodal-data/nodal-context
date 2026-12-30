@@ -304,7 +304,9 @@ you enter it.
 Start from the company's public web page if given a URL: read it, draft
 `company/overview.md`, and ask the analyst to correct it. Then build
 `company/terminology.md` by asking for the 5–10 terms a new hire always
-misunderstands. See `references/interview-flow.md` §1.
+misunderstands. Write a word that means different metrics to different teams to
+`company/terms.yaml` instead; ask which teams differ, and accept "always ask".
+See `references/interview-flow.md` §1.
 
 ### Stage 2 — Domains (discovered from dashboards)
 
@@ -325,7 +327,8 @@ the filename. Share repeated domain-local lineage, filters and parameters throug
 `zero_denominator` and a rationale. Inexpressible components name the unsupported
 construct and point to a confirmed anchored pattern or root method. Resolve
 family/alias choices and explicit open decisions with the human; never infer an
-approval from metadata or silently choose a family default.
+approval from metadata or silently choose a family default. Record a contested
+word's choices and any confirmed rule in `company/terms.yaml`, not in aliases.
 
 For composed analyses, author `methods/<slug>.md` with an owning domain, resolved
 metrics, parameters, decisions/`without_this`, output and qualitative checks.

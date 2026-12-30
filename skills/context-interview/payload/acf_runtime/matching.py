@@ -6,7 +6,7 @@ from eval_harness.matching import match_question
 
 def match_registry(registry, ir, domain, *, candidates=None, exclude=()):
     result = match_question(ir, domain, registry.definitions(), registry.seed_records(),
-                            candidates=candidates, exclude=exclude)
+                            candidates=candidates, exclude=exclude, terms=registry.terms())
     if result["relation"] == "decomposes":
         return {"relation": "decomposes", "parts": [match_registry(
             registry, part, domain, exclude=exclude) for part in ir["parts"]]}

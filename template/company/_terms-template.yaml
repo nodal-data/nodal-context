@@ -1,0 +1,14 @@
+# Copy to company/terms.yaml only when one word means different metrics to
+# different people. Terms with one meaning stay in terminology.md.
+# This file holds the rule, once. Markdown explains why teams differ and points here.
+teams:
+  <team_id>: <Team display name>
+terms:
+  <contested word>:
+    choices: [<domain.metric>, <domain.other_metric>]   # two or more
+    aliases: [<other word for the same thing>]          # optional
+    default: <domain.metric>                            # optional; used when no team rule applies
+    by_team: {<team_id>: <domain.other_metric>}         # optional
+    reason: <why; required with a default or a team rule>
+  <word to always ask about>:
+    choices: [<domain.metric>, <domain.other_metric>]   # no default or team rule: ask the user

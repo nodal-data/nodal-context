@@ -11,35 +11,42 @@ business meaning. `AUTHORING.md` governs edits and `SHARING.md` governs distribu
 
 ## Answering a data question
 
-1. Identify the domain and form a metric or method IR. Metrics use a canonical
+1. For every question, read `company/terms.yaml` if it exists. It records which
+   metric a contested word means, by team. A measure named in the question wins. If
+   the word stands alone (only plain words and dates around it), use the rule for
+   the asker's team, then the default, and always state the assumption. If the word
+   is qualified, another team is named, or there is no ready rule, ask. Take the
+   team from trusted identity, never from the question; if it is unknown, use the
+   default or ask.
+2. Identify the domain and form a metric or method IR. Metrics use a canonical
    name plus dimensions, typed filters, grain and time window. Methods use a
    canonical method, resolved component metrics and bound parameters. Resolve
-   alias/family ambiguity with the user before selecting a definition.
-2. Always read structured definitions: `domains/<domain>/metrics/<name>.yaml`,
+   other alias/family ambiguity with the user before selecting a definition.
+3. Always read structured definitions: `domains/<domain>/metrics/<name>.yaml`,
    optional `_shared.yaml`, root `entities/*.yaml` and domain entities. Use the
    normalized registry when available. Expand shared and transitive references;
    honor grouped mandatory filters, entity-filter stages, parameters, grain,
    allowed dimensions, ratio policy and caveats. Methods live at `methods/<slug>.md`.
-3. Check effective readiness. Human approval is required for confirmed definitions;
+4. Check effective readiness. Human approval is required for confirmed definitions;
    merge approval does not override an open decision or draft dependency.
    Draft query patterns are not governed guidance. A deterministic-form metric is
    defined by its reviewed pattern/method, not by an invented expression.
-4. Follow the retrieval ladder. For an equivalent metric, add `reference.md`.
+5. Follow the retrieval ladder. For an equivalent metric, add `reference.md`.
    For a new slice, decomposition or method, add `context.md` and the relevant
    method body. For unresolved/ambiguous questions, also read company overview
    and terminology before escalation. Honor routing exclusions and failure-mode
    rationales. Without matching capability, do not claim measured coverage.
-5. Use `scripts/match_question.py` with reviewed IR when available. Definition,
+6. Use `scripts/match_question.py` with reviewed IR when available. Definition,
    slicing and verification coverage are separate. Equivalent structure across
    time tokens or parameter values does not transfer snapshot verification.
    Unknown tokens, unsupported dimensions and unresolved semantics need clarification.
-6. Present the interpretation and material assumptions before execution. Preserve
+7. Present the interpretation and material assumptions before execution. Preserve
    existing session approval; revise the plan if a material choice changes. For
    methods, include parameter/default choices, selected metric branches, decisions,
    output disclosures and checks. Use only already-authorized read-only warehouse
    tools or customer executors. Never run DDL/DML, install notebook dependencies
    implicitly, request credentials or claim execution without actual evidence.
-7. Report the actual result, implementation and caveats. Check method outputs and
+8. Report the actual result, implementation and caveats. Check method outputs and
    qualitative relationships against evidence, not a model assertion. Missing
    sources/execution remain explicit gaps. Notebook verification requires a fresh
    reference run and independent method answer with identical pinned inputs.

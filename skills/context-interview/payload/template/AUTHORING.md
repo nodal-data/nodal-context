@@ -49,6 +49,12 @@ Do not force SQL into the expression grammar. Use `expression_blocked_by` and
 `deterministic_form` pointing to a confirmed `reference.md#pattern-<slug>` or
 `methods/<slug>` when the calculation needs a reviewed pattern or method.
 
+When one word means different metrics to different people, record it once in
+`company/terms.yaml` (copy `company/_terms-template.yaml`). List the choices, then a
+default, team rules, or neither; neither means always ask. Remove the word from the
+metrics' `aliases`. Markdown explains why teams differ and points to the file; it
+does not repeat the rule. Terms with one meaning stay in `company/terminology.md`.
+
 Root methods declare an owning domain, metrics, parameters, decisions with
 `without_this` rationales, output disclosures and qualitative checks. Their bodies
 contain `When to use` and `Procedure`, citing decision IDs. They carry no runnable

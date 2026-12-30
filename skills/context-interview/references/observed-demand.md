@@ -55,6 +55,9 @@ Choose the outcome corresponding to the reviewed interpretation:
   history on existing artifacts but do not manufacture confirmation metadata.
   Each confirmed disambiguation must eventually yield a confirmed seed or reviewed
   variant through the normal confirmation process.
+- **Contested word:** when a word means different metrics to different people, record
+  its choices and any confirmed rule in `company/terms.yaml` as an ordinary reviewed
+  edit. One user's pick is evidence for the analyst, never a rule by itself.
 - **Question that must escalate:** draft a negative seed with the reviewed reason
   and required behavior. Distinguish ambiguity, unavailable data, and policy limits.
   When all changed seeds are negative, the observation becomes `declined` with

@@ -211,18 +211,36 @@ def relation(question, seed):
     return "equivalent" if question.identity == seed.identity else "same_metric_new_slice"
 
 
-def match_question(ir, domain, definitions, seeds, *, candidates=None, exclude=()):
+def contested(reference, terms):
+    """The contested-term record for a bare word, else None."""
+    if not isinstance(reference, str):
+        return None
+    return next((t for t in terms or [] if text_key(reference) in
+                 {text_key(w) for w in [t["term"], *t.get("aliases", [])]}), None)
+
+
+def match_question(ir, domain, definitions, seeds, *, candidates=None, exclude=(), terms=None):
     """Match a question to seeds; expected outputs never influence identity.
 
     Seeds: iterable of dictionaries with id/domain/ir/expected/effective_status.
     exclude supports leave-one-out evaluation (also excludes that seed's variants).
+    terms are optional contested-term records. An IR that still carries the bare
+    word has not applied a rule yet, so it returns every choice, never one metric.
     """
     if isinstance(ir, dict) and "parts" in ir:
         return {"relation": "decomposes", "parts": [
-            match_question(part, domain, definitions, seeds, exclude=exclude) for part in ir["parts"]]}
+            match_question(part, domain, definitions, seeds, exclude=exclude, terms=terms) for part in ir["parts"]]}
+    term = contested(ir.get("metric"), terms) if isinstance(ir, dict) else None
+    if term:
+        return {"relation": "ambiguous", "term": term["term"], "seeds": [],
+                "candidates": sorted(c["metric"] for c in term["choices"]),
+                "blockers": ["analyst_selection_required"]}
     if candidates:
         viable = set()
         for ref in candidates:
+            if term := contested(ref, terms):
+                viable.update(c["metric"] for c in term["choices"])
+                continue
             for kind in ("metric", "method"):
                 viable.update(resolve(ref, domain, kind, definitions))
         if len(viable) > 1:

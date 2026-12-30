@@ -2,7 +2,7 @@
 
 ## Routing
 
-Ask for a basis before resolving bare "revenue". The `revenue_measures` family contains
+Resolve bare "revenue" or "takings" with `company/terms.yaml`. The `revenue_measures` family contains
 `recognized_revenue`, `gmv`, `billed_revenue`, `net_revenue`, and `collected_cash`.
 Every member sums `revenue_entries.amount` with its own `measure_name` constraint.
 Use `activity_date` for that selected basis. Slice by channel or revenue_stream;

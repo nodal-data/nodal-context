@@ -8,6 +8,7 @@ import yaml
 
 from acf_runtime import load_context
 from acf_runtime.markdown import render_reference
+from acf_runtime.terms import render_terms
 from ..ncr import NCR
 from ..seeds import seed_from_record
 
@@ -26,6 +27,7 @@ def build_ncr(root, domains=None, *, branch_test=None):
     from acf_runtime.governance import blocked_prose_domains
     hidden_prose = blocked_prose_domains(registry) if registry.governance["mode"] == "governed" else set()
     components = {}
+    contested = render_terms(registry)
     wanted = set(domains) if domains else set(registry.domains)
     if registry.governance["mode"] == "governed":
         from acf_runtime.governance import eligible_domains
@@ -42,7 +44,8 @@ def build_ncr(root, domains=None, *, branch_test=None):
                 node_ids.add(dep)
                 pending.append(dep)
         relevant_domains = {domain} | {registry.nodes[k].domain for k in node_ids if registry.nodes[k].domain}
-        definitions, method_bodies = [], []
+        # In definitions, not orientation: these rules apply to every question.
+        definitions, method_bodies = ["# Contested terms (company/terms.yaml)\n\n" + contested] if contested else [], []
         for key in sorted(node_ids):
             node = registry.nodes[key]
             if node.kind in ("evalseed", "pattern") or (registry.governance["mode"] == "governed" and node.blocking_reasons):
@@ -66,7 +69,7 @@ def build_ncr(root, domains=None, *, branch_test=None):
                      if record["domain"] in wanted],
               definitions=registry.definitions(), context_components=components,
               capabilities={"matching", "methods", "coverage"},
-              diagnostics=[vars(d) for d in registry.diagnostics])
+              diagnostics=[vars(d) for d in registry.diagnostics], terms=registry.terms())
     if registry.governance["mode"] == "branch-test":
         for component in components.values():
             component["orientation"] = "BRANCH TEST: proposed context; no approval or result verification claimed.\n" + component["orientation"]

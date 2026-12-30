@@ -1,0 +1,11 @@
+question: What was revenue last quarter?
+intent: Revenue has no default or team rule in company/terms.yaml, so ask which basis is meant.
+domain: revenue
+provenance: generated
+expected:
+  kind: negative
+  reason: unresolved_semantics
+review_history:
+- status: confirmed
+  approver: fictional-example-reviewer
+  confirmed_at: '2026-10-01'

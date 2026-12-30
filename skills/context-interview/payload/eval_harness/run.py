@@ -40,11 +40,12 @@ def _eval_domain(ncr, domain, status, model):
         routing = {"relation": "unsupported", "blockers": []}
         if "matching" in ncr.capabilities:
             try:
-                extracted = client.extract_ir(seed.question, domain, ncr.definitions, model)
+                extra = {"terms": ncr.terms} if ncr.terms else {}
+                extracted = client.extract_ir(seed.question, domain, ncr.definitions, model, **extra)
                 other_seeds = [{**asdict(s), "id": "seed:" + s.path.removeprefix("evals/seeds/")}
                                for s in ncr.seeds if s.path != seed.path]
                 routing = match_question(extracted["ir"], domain, ncr.definitions, other_seeds,
-                                         candidates=extracted.get("candidates"))
+                                         candidates=extracted.get("candidates"), terms=ncr.terms)
             except Exception:
                 routing = {"relation": "unresolved", "blockers": ["IR extraction unavailable"]}
         context = ncr.context_for(domain, routing["relation"], routing.get("target"))

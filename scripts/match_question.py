@@ -36,7 +36,9 @@ def main(argv=None):
             if not client.available():
                 raise ValueError("extraction is unavailable; provide reviewed --ir or configure the BYO-key client")
             # Seed questions, variants, expected answers and verified SQL are never sent.
-            extracted = client.extract_ir(args.question, args.domain, registry.definitions(), model=args.model)
+            terms = registry.terms()
+            extracted = client.extract_ir(args.question, args.domain, registry.definitions(), model=args.model,
+                                          **({"terms": terms} if terms else {}))
             extracted["candidates"] = [*extracted.get("candidates", []), *args.candidate]
         result = match_registry(registry, extracted["ir"], args.domain,
             candidates=extracted.get("candidates"), exclude=args.exclude)

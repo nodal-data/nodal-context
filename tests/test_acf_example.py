@@ -25,7 +25,7 @@ def run():
     registry=load_context(EXAMPLE,schemas=ROOT/'schemas',manifests={'demo':manifest})
     assert not registry.errors, [str(e) for e in registry.errors]
     assert not registry.diagnostics, [str(e) for e in registry.diagnostics]
-    assert len(registry.metrics)==10 and len(registry.methods)==2 and len(registry.seeds)==9
+    assert len(registry.metrics)==10 and len(registry.methods)==2 and len(registry.seeds)==11
     for node in registry.metrics+registry.methods+registry.seeds:
         assert 'status' not in node.data
         for review in node.data.get('review_history', []):
@@ -34,6 +34,10 @@ def run():
     family=registry.lookup('revenue','revenue')
     assert len(family)==5
     assert match_registry(registry,{'metric':'revenue'},'revenue')['relation']=='ambiguous'
+    takings,revenue=registry.terms()
+    assert takings['default']['metric']=='metric:revenue.billed_revenue' and takings['default']['ready']
+    assert takings['by_team']['treasury']['metric']=='metric:revenue.collected_cash'
+    assert revenue['default'] is None and not revenue['by_team']  # always ask
     assert registry.nodes['method:refund-impact'].effective_status=='draft'
     assert any('refund_attribution' in reason for reason in registry.nodes['method:refund-impact'].blocking_reasons)
     assert registry.nodes['metric:revenue.recognized_revenue'].effective_status=='confirmed'
