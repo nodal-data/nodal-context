@@ -11,12 +11,16 @@
 - Show the terms in compiled skills and the eval harness's ACF context, and use them in
   question matching. The context interview writes contested words there and accepts
   "always ask".
+- Give the eval harness the full definition, dependencies and reference prose of a
+  metric or method that a question resolves to in another domain. Previously it was
+  left out, even when the question named it directly.
 - Warn when the glossary or a `reference.md` appears to give a default for a term that
   `terms.yaml` covers.
 
 Upgrade notes:
 
-- ACF stays at 0.3 and no migration is required. Without the file, behavior is unchanged.
+- ACF stays at 0.3 and no migration is required. Without the file, only
+  the eval harness's context for questions that resolve to another domain changes.
 - Upgrade a repository's support files before adding `terms.yaml`; older runtimes ignore it.
 - Support-file upgrades do not replace a customer's `AGENTS.md`, `CLAUDE.md` or
   `AUTHORING.md`. Copy the new `company/terms.yaml` instructions from the template before

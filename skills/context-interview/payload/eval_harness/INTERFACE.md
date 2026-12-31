@@ -34,6 +34,11 @@ seed domains must correspond to the chosen context source.
   `ambiguous`. ACF supplies these from `company/terms.yaml`; an empty list changes nothing.
 - `context_components`: optional definitions/reference/reasoning/orientation
   components for the relation-driven document ladder.
+- `linked_context` and `included`: optional. `linked_context` maps a metric or method ID
+  to the definitions, reference and reasoning text (including dependencies) needed to
+  answer with it; `included` lists what each domain's components already hold. When a
+  question resolves to a target outside its domain, only the missing text is added.
+  Leave out targets that governance hides.
 - `capabilities`: explicit `matching`, `methods` and/or `coverage` support.
 - `diagnostics`: adapter-reported issues; unknown capability is not success.
 

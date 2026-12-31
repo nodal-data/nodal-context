@@ -52,6 +52,8 @@ class NCR:
     capabilities: set = field(default_factory=set)
     diagnostics: list = field(default_factory=list)
     terms: list = field(default_factory=list)  # optional contested-term records
+    linked_context: dict = field(default_factory=dict)  # target -> component -> {piece: text}
+    included: dict = field(default_factory=dict)  # domain -> pieces its components already hold
 
     def domains(self):
         names = set(self.context_by_domain) | {s.domain for s in self.seeds}
@@ -68,10 +70,26 @@ class NCR:
         components = self.context_components.get(domain)
         if not components:
             return self.context_by_domain.get(domain, "")
-        parts = [components.get("definitions", ""), components.get("reference", "")]
-        is_method = target and self.definitions.get(target, {}).get("kind") == "method"
+        targets = [target] if isinstance(target, str) else list(target or [])
+        linked = self._linked(domain, targets)
+        # Linked definitions go first: they answer the question, and truncation cuts the end.
+        parts = [linked["definitions"], components.get("definitions", ""),
+                 components.get("reference", ""), linked["reference"]]
+        is_method = any(self.definitions.get(t, {}).get("kind") == "method" for t in targets)
         if relation != "equivalent" or is_method:
-            parts.append(components.get("reasoning", ""))
+            parts += [components.get("reasoning", ""), linked["reasoning"]]
         if relation in ("unresolved", "ambiguous", "related_only"):
             parts.append(components.get("orientation", ""))
         return "\n\n".join(p for p in parts if p)
+
+    def _linked(self, domain, targets):
+        """Text for targets outside the domain's own context, without repeating pieces."""
+        held = self.included.get(domain, set())
+        out = {}
+        for name in ("definitions", "reference", "reasoning"):
+            pieces = {}
+            for target in targets:
+                if target not in held:
+                    pieces.update(self.linked_context.get(target, {}).get(name, {}))
+            out[name] = "\n\n".join(text for key, text in pieces.items() if key not in held and text)
+        return out

@@ -48,7 +48,8 @@ def _eval_domain(ncr, domain, status, model):
                                          candidates=extracted.get("candidates"), terms=ncr.terms)
             except Exception:
                 routing = {"relation": "unresolved", "blockers": ["IR extraction unavailable"]}
-        context = ncr.context_for(domain, routing["relation"], routing.get("target"))
+        targets = [r["target"] for r in (routing, *routing.get("parts", [])) if r.get("target")]
+        context = ncr.context_for(domain, routing["relation"], targets)
         if "matching" in ncr.capabilities and (routing.get("blockers") or routing["relation"] in ("ambiguous", "unresolved")):
             context = "Question routing: " + str({"relation": routing["relation"],
                          "blockers": routing.get("blockers", []),
