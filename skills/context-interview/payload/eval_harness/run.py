@@ -4,7 +4,7 @@
 
 For each requested domain: answer every confirmed seed context-off and context-on (one LLM
 generation each), grade the SQL shape with an LLM judge, and print the delta report. No
-warehouse; BYO ANTHROPIC_API_KEY only (no key -> graceful skip, exit 0, so CI stays green).
+warehouse; your own Claude credentials only (none -> graceful skip, exit 0, so CI stays green).
 Honors the contract's free/paid line — see eval_harness/INTERFACE.md.
 """
 import argparse
@@ -116,7 +116,8 @@ def main(argv=None):
                   "equal context-off.", file=sys.stderr)
 
     if not client.available():
-        print("eval_harness: ANTHROPIC_API_KEY not set; skipping eval (no delta computed).",
+        print("eval_harness: no Claude credentials (ANTHROPIC_API_KEY or Workload Identity Federation); "
+              "skipping eval (no delta computed).",
               file=sys.stderr)
         return 0
 

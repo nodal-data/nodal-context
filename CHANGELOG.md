@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.8.3 — 2026-12-31
+
+- The eval harness runs with Workload Identity Federation as well as an API key, so CI
+  can call Claude without a stored secret. It previously skipped unless
+  `ANTHROPIC_API_KEY` was set.
+- The harness reuses one Claude client per run, because an identity token can be
+  exchanged only once.
+
+Upgrade notes:
+
+- API keys work as before. To use federation, add the sign-in step to your `eval-delta`
+  workflow and remove its `ANTHROPIC_API_KEY` line; an empty value can block federation.
+- Semantic lint and drift suggestions still need an API key.
+
 ## 1.8.2 — 2026-12-31
 
 - New context repositories' `AGENTS.md` now asks for a Goal, Decisions and Unverified
