@@ -52,7 +52,8 @@ mode, for ACF exports. Plain exported text cannot enforce revocation.
 
 `context-drift` writes an append-only block event to the authority ref before
 publishing any repair proposal. It records target IDs, source evidence, revision
-and reason. Dependency propagation blocks metrics, methods, patterns and seeds.
+and reason. `roots` lists the targets that changed themselves; the others are blocked
+through a dependency. Dependency propagation blocks metrics, methods, patterns and seeds.
 A source that cannot be checked blocks certification too. Periodic source checks expire in
 24 hours; live authority responses expire in five minutes. Source checks run on
 each approval-branch push as well as dispatch and schedule, so a merge does not

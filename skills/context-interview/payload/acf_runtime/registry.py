@@ -54,6 +54,7 @@ class Node:
     dependencies: set = field(default_factory=set)
     lineage: set = field(default_factory=set)
     local_blockers: set = field(default_factory=set)
+    direct_blockers: set = field(default_factory=set)  # local blockers that name this node as a root
     blocking_reasons: set = field(default_factory=set)
     effective_status: str = "draft"
     approval_state: str = "unavailable"

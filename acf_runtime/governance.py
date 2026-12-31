@@ -106,6 +106,10 @@ def validate_ledger(events):
         elif kind == "block":
             if not event.get("reason") or not event.get("source_evidence") or not event.get("targets"):
                 raise ValueError("block requires targets, reason and source evidence")
+            # Optional: targets hit directly, not only through a dependency. Older events lack it.
+            roots = event.get("roots", [])
+            if not isinstance(roots, list) or ("*" not in event["targets"] and not set(roots) <= set(event["targets"])):
+                raise ValueError("block roots must be a list of its targets")
             blocks[event["id"]] = {**event, "cleared_revisions": [], "clearances": {}}
         elif kind == "clear":
             block = blocks.get(event.get("block"))
@@ -201,6 +205,8 @@ def apply_governance(registry, *, branch_test=False, authority=None):
             for identifier, block in blocks.items():
                 if request["revision"] not in block["cleared_revisions"] and ("*" in block["targets"] or node.id in block["targets"]):
                     node.local_blockers.add("stale:" + identifier)
+                    if node.id in block.get("roots", []):
+                        node.direct_blockers.add("stale:" + identifier)
                     registry.governance["freshness_state"] = "stale"
     except (ValueError, KeyError, TypeError, AttributeError, OverflowError, OSError, subprocess.SubprocessError):
         registry.governance["reason"] = "approval_or_freshness_unavailable"

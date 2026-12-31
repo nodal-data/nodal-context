@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.8.1 — 2026-12-31
+
+- Honor a governance block on a contested term even when the same block also covers one
+  of its metrics. Block events now record `roots`, the targets that changed themselves,
+  so a revoked term is told apart from one that only depends on a changed metric.
+  Drift on one metric still leaves rules for the other metrics ready.
+
+Upgrade notes:
+
+- Existing block events have no `roots` and behave as before. To revoke a term together
+  with one of its metrics, list the term in `roots`.
+
 ## 1.8.0 — 2026-12-30
 
 - Add optional `company/terms.yaml`: which metric a contested word means, by team,

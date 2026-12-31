@@ -72,9 +72,10 @@ def term_records(registry):
     for name, rule in registry.term_rules:
         node = registry.nodes["term:" + text_key(name)]
         # Drift blocks a term along with the changed choice. That block already sits on
-        # the metric, so only a block on the term alone disables every rule.
+        # the metric, so it disables only the rules that use it. A block that names the
+        # term as a root, or sits on the term alone, disables every rule.
         choices = [registry.nodes[key] for key in node.dependencies if key in registry.nodes]
-        own = {b for b in node.local_blockers if not any(b in c.local_blockers for c in choices)}
+        own = {b for b in node.local_blockers if b in node.direct_blockers or not any(b in c.local_blockers for c in choices)}
         def target(metric):
             key = "metric:" + metric
             found = registry.nodes.get(key)
