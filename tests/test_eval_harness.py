@@ -195,7 +195,7 @@ def run_tests():
         orig = (client.available, client.generate, client.judge, client.MAX_CONTEXT_CHARS)
         client.available = lambda: True
         client.generate = fake_gen
-        client.judge = lambda sql, expected, model=None: {"passed": "ctx" in sql, "reason": ""}
+        client.judge = lambda sql, expected, model=None: {"passed": "ctx" in sql["code"], "reason": ""}
         try:
             rc = run.main(["--adapter", "raw", "--root", str(td / "raw"),
                            "--seeds", str(td / "seeds"), "--mode", "inject",
@@ -296,7 +296,7 @@ def run_tests():
         return {"sql": "SELECT 1 -- with-context" if context_text else "SELECT 1", "assumptions": []}
 
     def fake_judge(sql, expected, model=None):
-        return {"passed": "with-context" in sql, "reason": "" if "with-context" in sql else "missed caveat"}
+        return {"passed": "with-context" in sql["code"], "reason": "" if "with-context" in sql["code"] else "missed caveat"}
 
     orig = (client.available, client.generate, client.judge, client.extract_ir)
     client.available = lambda: True

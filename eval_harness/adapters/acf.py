@@ -97,7 +97,10 @@ def build_ncr(root, domains=None, *, branch_test=None):
               definitions=registry.definitions(), context_components=components,
               capabilities={"matching", "methods", "coverage"},
               diagnostics=[vars(d) for d in registry.diagnostics], terms=registry.terms(),
-              linked_context=linked, included=included)
+              linked_context=linked, included=included,
+              # Keyed by what governance leaves visible, like every other definition here.
+              metric_references={n.id: registry.metric_reference(n.id, n.domain) for n in registry.metrics
+                                 if n.id in definition_text})
     if registry.governance["mode"] == "branch-test":
         for component in components.values():
             component["orientation"] = "BRANCH TEST: proposed context; no approval or result verification claimed.\n" + component["orientation"]

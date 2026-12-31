@@ -3,7 +3,7 @@
   python -m eval_harness.run --adapter acf --domains "session-financials" --report pr-comment
 
 For each requested domain: answer every confirmed seed context-off and context-on (one LLM
-generation each), grade the SQL shape with an LLM judge, and print the delta report. No
+generation each), grade it with an LLM judge, and print the delta report. No
 warehouse; your own Claude credentials only (none -> graceful skip, exit 0, so CI stays green).
 Honors the contract's free/paid line — see eval_harness/INTERFACE.md.
 """
@@ -79,8 +79,10 @@ def _eval_domain(ncr, domain, status, model):
         except ReplyError as exc:
             not_graded(seed, str(exc))
             continue
-        off = grade_answer(seed.expected, off_answer, judge_fn, method=method)
-        on = grade_answer(seed.expected, on_answer, judge_fn, method=method)
+        metric = resolve(seed.ir.get("metric"), seed.domain, "metric", ncr.definitions, aliases=False)
+        definition = ncr.metric_references.get(metric[0]) if metric else None
+        off = grade_answer(seed.expected, off_answer, judge_fn, method=method, definition=definition)
+        on = grade_answer(seed.expected, on_answer, judge_fn, method=method, definition=definition)
         rows.append({"question": seed.question, "kind": seed.kind, "off": off.status,
                      "on": on.status, "on_reason": on.reason, "routing": routing["relation"],
                      "flags": flags,

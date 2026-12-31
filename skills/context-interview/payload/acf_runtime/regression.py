@@ -85,7 +85,8 @@ def run_regression(root, *, executor=None, judge=None, identity=None, seed_ids=N
                 artifact_hash = digest(artifact.read_bytes().hex())
                 with manager.temporary_plaintext(query) as plaintext:
                     result, details = execute_seed(seed, plaintext, next(iter(warehouses)), bindings,
-                        directory / ("seed-" + str(index)), executor=executor, judge=judge, method=method, timeout=timeout)
+                        directory / ("seed-" + str(index)), executor=executor, judge=judge, method=method,
+                        definition=registry.metric_reference(ir.get("metric"), node.domain), timeout=timeout)
                     entry.update(result)
                     if digest(artifact.read_bytes().hex()) != artifact_hash:
                         entry.update(status="skipped", category="query_changed_during_run")

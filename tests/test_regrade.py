@@ -30,6 +30,10 @@ class Provider:
                 'explanation': 'Canonical customer', 'disclosures': ['window used']}
     def judge(self, evidence, obligations, model=None):
         self.obligations.append(obligations)
+        # Shape and entity checks get the answer's statements; metric seeds also get the definition.
+        if obligations['kind'] in ('sql_shape', 'semantic_entity'):
+            assert evidence['code'].startswith('SELECT') and evidence['statements']['disclosures'] == ['window used']
+            assert ('definition' in evidence) == ('SECRET_EXPECTATION' in obligations.get('must_include', []))
         if self.mutate:
             self.mutate(); self.mutate = None
         return {'passed': self.verdict, 'reason': 'synthetic verdict'}

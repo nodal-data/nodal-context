@@ -1,5 +1,25 @@
 # Changelog
 
+## 1.8.6 — 2026-12-31
+
+- The eval judge now sees the answer's explanation, assumptions and disclosures, and the
+  governed definition of the seed's metric. It previously saw only the code, so it failed
+  requirements about what the answer says and could not tell what a governed column means.
+- Requirements about the query must still be met by the code. A statement or comment that
+  claims a filter does not count, and the definition is never evidence about the answer.
+- Question interpretation now reads each metric's `definition` and each method's
+  `description`. When a name, alias, alias note or definition clearly settles the question,
+  Claude is told to use that metric instead of listing several. Contested terms still
+  follow only `company/terms.yaml`.
+
+Upgrade notes:
+
+- Eval scores may shift because grading changed. Do not compare them directly with runs
+  from earlier versions.
+- A custom `--judge` command for `scripts/regress.py` now receives `evidence` as an object
+  (`code`, `statements` and, when available, `definition`) for shape and entity checks. It
+  was a plain SQL string.
+
 ## 1.8.5 — 2026-12-31
 
 - Several seeds for one metric no longer block an answer just because their expectations

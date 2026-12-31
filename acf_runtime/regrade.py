@@ -149,7 +149,8 @@ def check_seeds(root, previous, *, seed_ids=None, model=client.MODEL, provider=c
             try:
                 verdict = grade_answer(expected, answer,
                     lambda evidence, obligations: provider.judge(evidence, obligations, model=model),
-                    method=method.data if method else None)
+                    method=method.data if method else None,
+                    definition=registry.metric_reference(node.data.get("ir", {}).get("metric"), node.domain))
             except (ValueError, TypeError, AttributeError):
                 attempt["category"] = "invalid_answer_or_grade"
                 continue

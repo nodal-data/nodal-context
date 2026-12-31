@@ -46,7 +46,7 @@ def read_only_sql(sql, warehouse):
 
 
 def execute_seed(seed, query_path, warehouse, parameters, workspace, *, executor, judge=None,
-                 method=None, timeout=600):
+                 method=None, definition=None, timeout=600):
     """Return a sanitized result and private component evidence, never execute on import."""
     try:
         raw = query_path.read_bytes()
@@ -99,6 +99,7 @@ def execute_seed(seed, query_path, warehouse, parameters, workspace, *, executor
         verdict = invoke(judge, {"role": "judge", "evidence": evidence, "obligations": obligation},
                          workspace / ("judge-" + str(counter)), timeout=timeout)
         return verdict.get("verdict") if verdict.get("status") == "ok" else None
-    verdict = grade_answer(seed["expected"], answer, judge_fn if judge else None, method=method, execution=execution)
+    verdict = grade_answer(seed["expected"], answer, judge_fn if judge else None, method=method,
+                           execution=execution, definition=definition)
     category = {"pass": "checks_passed", "fail": "grading_failed", "skipped": "grading_incomplete"}[verdict.status]
     return {"status": verdict.status, "category": category}, {"components": verdict.components, "reason": verdict.reason}
