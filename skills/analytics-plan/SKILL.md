@@ -73,9 +73,11 @@ Never jump directly from a plausible interpretation to a query.
 4. **Resolve the question.** Prefer the highest-authority supported reading, but
    surface competing credible readings. Batch all ambiguities the user can answer
    now, with an evidence-backed recommendation for each. Never invent a foil.
-   When several governed family members share an alias and no default is confirmed,
-   leave the selection open until the user chooses. A labeled side-by-side comparison
-   may be offered as another choice; it is not a safe default that bypasses selection.
+   For ACF, apply `company/terms.yaml` first, as `references/context-sources.md`
+   describes: a ready rule resolves a contested word that stands alone, and the plan
+   states that assumption. When several governed family members share an alias and no
+   approved rule applies, leave the selection open until the user chooses. A labeled
+   side-by-side comparison may be offered as another choice; it is not a safe default that bypasses selection.
    Keep this reply to the choices and conditional plan. Do not supply executable SQL
    for any member or comparison before the interpretation and plan are approved.
 5. **Check satisfiability.** Confirm that the available schema can produce the
@@ -126,8 +128,8 @@ parameter names; it applies defaults and keeps time tokens for execution without
 making a different token a different metric identity. Equivalent structure does
 not transfer snapshot verification across dates or parameter values.
 
-Always read structured definitions/entities. Add `reference.md` for equivalent
-metrics; `context.md` and the relevant method body for new slices, decompositions
+Always read structured definitions/entities and `company/terms.yaml`. Add
+`reference.md` for equivalent metrics; `context.md` and the relevant method body for new slices, decompositions
 or methods; and company overview/terminology for unresolved questions before
 escalation. If matching is unavailable, retrieve the relevant evidence explicitly
 and do not claim measured coverage. Distinguish definition, slicing and

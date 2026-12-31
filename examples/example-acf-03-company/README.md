@@ -9,7 +9,8 @@ from the supplied migration examples.
 This graph includes five revenue-family siblings and reusable fragments; two
 non-expression renewal components with a real deterministic query-pattern target;
 a ratio with null empty-denominator policy; two cohort anchors, a complete method
-and canonical customer entity; blocking policy decisions; variants, shape/entity,
+and canonical customer entity; contested terms in `company/terms.yaml`, one with a
+default and a team rule and one that always asks; blocking policy decisions; variants, shape/entity,
 negative and synthetic snapshot seeds. The notebook snapshot stays draft until
 an actual independent comparison is reviewed. The refund-impact method is draft
 and also blocked by an explicit decision on recognized_revenue.
@@ -22,7 +23,7 @@ python3 tests/test_acf_example.py
 python3 scripts/compile_skill.py examples/example-acf-03-company
 ```
 
-The executable example test checks the complete graph, family ambiguity, dependency
+The executable example test checks the complete graph, contested terms, dependency
 impact, cohort selector/default matching and synthetic keyed/null/partial-window
 results. It is an offline contract exercise, not live warehouse or model acceptance.
 Use `evals/playbooks/verify-cohort.md` for the notebook verification exercise.

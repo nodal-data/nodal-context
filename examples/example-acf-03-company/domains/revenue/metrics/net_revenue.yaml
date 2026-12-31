@@ -1,10 +1,7 @@
 name: net_revenue
 definition: Signed earned fees after posted credits, on the ledger adjustment date.
 aliases:
-- revenue
 - net revenue
-alias_notes:
-- 'Revenue is a split term: ask for one revenue_measures family member.'
 family:
   name: revenue_measures
   discriminator: measure_name

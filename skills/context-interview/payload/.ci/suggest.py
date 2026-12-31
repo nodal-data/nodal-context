@@ -58,7 +58,7 @@ def affected_files(report_text):
     paths = re.findall(
         r"(?<![\w/.-])(?:domains/[A-Za-z0-9_-]+/(?:(?:metrics/[A-Za-z_][A-Za-z0-9_-]*|domain|entities)\.yaml|"
         r"(?:context|reference|known-issues)\.md)|entities/[A-Za-z_][A-Za-z0-9_-]*\.yaml|"
-        r"methods/[A-Za-z_][A-Za-z0-9_-]*\.md|company/(?:overview|terminology)\.md)(?![A-Za-z0-9/.-])", report_text)
+        r"methods/[A-Za-z_][A-Za-z0-9_-]*\.md|company/(?:(?:overview|terminology)\.md|terms\.yaml))(?![A-Za-z0-9/.-])", report_text)
     # dedupe, preserve order
     seen, out = set(), []
     for p in paths:

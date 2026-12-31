@@ -103,3 +103,9 @@ gitignored and regenerated on every run. A full run costs roughly five dollars.
 
 Commit, push, publish, and global agent configuration changes happen only when
 the user explicitly requests them.
+
+## Commits
+Every commit body must include:
+Goal: what the user asked for and why, close to their own words. Not a summary of the diff.
+Decisions: choices you made that the user did not specify, or "none".
+Unverified: anything you did not test, or "none".

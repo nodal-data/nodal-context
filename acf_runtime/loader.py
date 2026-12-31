@@ -58,6 +58,10 @@ def discover_docs(root, templates=False):
     docs = []
     if (root / "context.config.yaml").is_file():
         docs.append((root / "context.config.yaml", "config"))
+    if (root / "company/terms.yaml").is_file():
+        docs.append((root / "company/terms.yaml", "terms"))
+    if templates and (root / "company/_terms-template.yaml").is_file():
+        docs.append((root / "company/_terms-template.yaml", "terms"))
     for domain in sorted((root / "domains").glob("*")):
         if not domain.is_dir() or (domain.name.startswith("_") and not templates):
             continue
@@ -157,6 +161,9 @@ def load_context(root, schemas=None, manifests=None, *, branch_test=None, author
             except (ValueError, TypeError, KeyError) as exc:
                 result.error("fragment.invalid", relative, "", str(exc))
                 continue
+        if kind == "terms" and kind not in checker.validators:
+            result.error("schema.missing", relative, "", "schemas/terms.schema.json is missing; upgrade this repo's support files")
+            continue
         errors = checker.errors(kind, data)
         for err in errors:
             result.error("schema.invalid", relative, "/".join(map(str, err.path)), err.message)

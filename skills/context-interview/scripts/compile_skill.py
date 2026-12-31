@@ -11,7 +11,8 @@ compiled skill is measurable with the same seeds as the repo it came from.
 
 Mapping (the inverse of eval_harness/adapters/skill.py):
   SKILL.md               <- frontmatter + snapshot stamp + how-to-answer rules
-                            + company/overview.md + company/terminology.md
+                            + company/overview.md + company/terms.yaml (if any)
+                            + company/terminology.md
                             + knowledge-base navigation table
   references/entities.md <- entities/*.yaml (cross-domain; the skill adapter
                             shares this file across every domain)
@@ -42,6 +43,7 @@ CONTAINER = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(CONTAINER / "payload" if (CONTAINER / "payload/acf_runtime").is_dir() else CONTAINER))
 from acf_runtime import load_context
 from acf_runtime.markdown import render_reference
+from acf_runtime.terms import render_terms
 
 
 def _read(p: Path) -> str:
@@ -285,6 +287,10 @@ def _compile_skill(repo: Path, out_dir: Path, name: str | None, include_drafts: 
                    f"{company} data, analytics, or warehouse questions — terminology, "
                    "entity definitions, metric calculations, caveats, and query "
                    f"patterns for: {', '.join(stats['domains'])}.")
+    how_to, contested = HOW_TO_ANSWER, render_terms(registry)
+    if contested:
+        how_to = how_to.replace("1. Check **Terminology** (below)", "1. Apply **Contested terms** (below) to every question, then check\n   **Terminology**")
+        contested = f"## Contested terms\n\n{contested}\n\n"
     skill_md = f"""---
 name: {slug}
 description: "{description}"
@@ -299,13 +305,13 @@ description: "{description}"
 > Approval provenance is in `governance.json`. This export is an offline snapshot; recheck the live authority before governed use. Branch-test exports are proposed context only.
 > Regenerate this skill after every merge; do not edit it by hand.{drafts_note}
 
-{HOW_TO_ANSWER}
+{how_to}
 
 ## Company overview
 
 {_body_sans_title(_read(repo / "company" / "overview.md")) or "_Not captured._"}
 
-## Terminology
+{contested}## Terminology
 
 {_body_sans_title(_read(repo / "company" / "terminology.md")) or "_Not captured._"}
 

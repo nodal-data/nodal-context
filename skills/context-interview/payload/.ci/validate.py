@@ -17,7 +17,7 @@ from acf_runtime.observed import read_queue
 from acf_runtime.expressions import MeasureParser
 
 SCHEMA_FILE = {kind: kind + ".schema.json" for kind in
-               ("config", "domain", "metric", "entity", "evalseed", "method", "shared")}
+               ("config", "domain", "metric", "entity", "evalseed", "method", "shared", "terms")}
 
 
 def discover_docs(root):

@@ -1,0 +1,83 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://nodaldata.io/acf/terms.schema.json",
+  "title": "ACF Contested Terms",
+  "description": "Optional company/terms.yaml: which metric a contested word means, by team. A term with no default and no rule for the asker's team means: ask the user.",
+  "type": "object",
+  "required": [
+    "terms"
+  ],
+  "properties": {
+    "teams": {
+      "type": "object",
+      "description": "Team ID to display name.",
+      "propertyNames": {
+        "pattern": "^[A-Za-z0-9_][A-Za-z0-9_-]*$"
+      },
+      "additionalProperties": {
+        "type": "string",
+        "pattern": "\\S"
+      }
+    },
+    "terms": {
+      "type": "object",
+      "propertyNames": {
+        "pattern": "\\S"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "required": [
+          "choices"
+        ],
+        "properties": {
+          "choices": {
+            "type": "array",
+            "minItems": 2,
+            "uniqueItems": true,
+            "items": {
+              "$ref": "#/$defs/qualifiedMetric"
+            }
+          },
+          "aliases": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "\\S"
+            }
+          },
+          "default": {
+            "$ref": "#/$defs/qualifiedMetric"
+          },
+          "by_team": {
+            "type": "object",
+            "minProperties": 1,
+            "additionalProperties": {
+              "$ref": "#/$defs/qualifiedMetric"
+            }
+          },
+          "reason": {
+            "type": "string",
+            "pattern": "\\S"
+          }
+        },
+        "dependentRequired": {
+          "default": [
+            "reason"
+          ],
+          "by_team": [
+            "reason"
+          ]
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "qualifiedMetric": {
+      "type": "string",
+      "description": "<domain>.<metric>",
+      "pattern": "^[^\\s.:/]+\\.[A-Za-z_][A-Za-z0-9_-]*$"
+    }
+  }
+}

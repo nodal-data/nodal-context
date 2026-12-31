@@ -45,6 +45,8 @@ but it never leaves one without a recorded outcome.
   Mark the rest of the overview draft.
 - **Skip the terminology sweep.** Terms that surface incidentally while you work
   become proposed working-branch content stubs in `terminology.md` — captured, not chased.
+  A word that means different metrics to different teams goes in `company/terms.yaml`
+  once its metrics exist; with no confirmed rule, list the choices so agents ask.
 
 ## The five questions (the analyst picks the domain)
 

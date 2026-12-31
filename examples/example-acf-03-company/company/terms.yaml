@@ -1,0 +1,18 @@
+# Fictional rules. Each word's meaning is recorded here once; terminology.md explains why.
+teams:
+  storefront: Storefront
+  treasury: Treasury
+terms:
+  takings:
+    choices: [revenue.billed_revenue, revenue.collected_cash]
+    default: revenue.billed_revenue
+    by_team: {treasury: revenue.collected_cash}
+    reason: Most teams count takings when invoiced; Treasury counts them when cash settles.
+  revenue:
+    aliases: [turnover]
+    choices:
+    - revenue.recognized_revenue
+    - revenue.gmv
+    - revenue.billed_revenue
+    - revenue.net_revenue
+    - revenue.collected_cash

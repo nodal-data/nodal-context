@@ -83,8 +83,8 @@ def generate(question, context_text=None, model=MODEL) -> dict:
     return _structured_call(_GEN_SYSTEM, content, _GEN_SCHEMA, model)
 
 
-def extract_ir(question, domain, definitions, model=MODEL):
-    """Extract from question and definitions only, never from seed ground truth."""
+def extract_ir(question, domain, definitions, model=MODEL, *, terms=None):
+    """Extract from question, definitions and contested terms only, never from seed ground truth."""
     schema = {"type": "object", "properties": {
         "ir_json": {"type": "string"},
         "candidates": {"type": "array", "items": {"type": "string"}},
@@ -101,8 +101,17 @@ def extract_ir(question, domain, definitions, model=MODEL):
         "across a family or aliases, list all viable canonical IDs in candidates; never "
         "pick a default silently. If unresolved, return ir_json '{}' and explain why."
     )
-    result = _structured_call(system, json.dumps({"question": question, "domain": domain,
-                              "definitions": definitions}, ensure_ascii=False), schema, model)
+    payload = {"question": question, "domain": domain, "definitions": definitions}
+    if terms:
+        payload["contested_terms"] = terms
+        system += (
+            " contested_terms record what a word means when it stands alone, with only plain "
+            "words and dates around it. The asker's team is unknown and must not be inferred "
+            "from the question. A measure named in the question wins. Otherwise use the term's "
+            "default if it is ready; this is an approved rule, not a silent pick. If the word is "
+            "qualified, a team is named, or there is no ready default, list every choice in candidates."
+        )
+    result = _structured_call(system, json.dumps(payload, ensure_ascii=False), schema, model)
     try:
         ir = json.loads(result.get("ir_json", "{}"))
     except (ValueError, TypeError):

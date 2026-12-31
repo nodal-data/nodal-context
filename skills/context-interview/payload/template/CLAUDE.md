@@ -10,8 +10,10 @@ complete answering and editing contract, and follow it from this directory.
 
 ## Answering a data question
 
-Start with per-metric YAML and entity definitions, resolve ambiguity, then use the
-relation-based prose ladder. Read root `methods/<slug>.md` for composed analyses.
+For every question, read `company/terms.yaml` if it exists and apply its rules for
+contested words as `AGENTS.md` describes. Then read per-metric YAML and entity
+definitions, resolve remaining ambiguity, and use the relation-based prose ladder.
+Read root `methods/<slug>.md` for composed analyses.
 Use live approval and effective readiness: open decisions and blocked
 references block governed use. Do not write runtime eligibility into authored files. Apply inherited filters, allowed dimensions,
 ratio policy, method decisions and required disclosures.
