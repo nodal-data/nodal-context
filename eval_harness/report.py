@@ -55,6 +55,10 @@ def render(domain_results):
             out += ["", "Still wrong with context on (the punch-list):"]
             for seed in punch:
                 out.append(f'  • "{seed["question"]}"  {(seed.get("on_reason") or "").strip()}  [{seed["kind"]}]')
+        flagged = [s for s in seeds if s.get("flags")]
+        if flagged:
+            out += ["", "Told to clarify before answering (routing flags Claude saw with context on):"]
+            out += [f'  • "{seed["question"]}"  {", ".join(seed["flags"])}  [{seed["on"]}]' for seed in flagged]
         errors = [s for s in seeds if s.get("error")]
         if errors:
             out += ["", "Not fully graded because a Claude call failed:"]

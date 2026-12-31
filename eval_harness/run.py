@@ -66,7 +66,9 @@ def _eval_domain(ncr, domain, status, model):
                 routing = {"relation": "unresolved", "blockers": ["IR extraction unavailable"]}
         targets = [r["target"] for r in (routing, *routing.get("parts", [])) if r.get("target")]
         context = ncr.context_for(domain, routing["relation"], targets)
+        flags = []
         if "matching" in ncr.capabilities and (routing.get("blockers") or routing["relation"] in ("ambiguous", "unresolved")):
+            flags = list(routing.get("blockers") or [routing["relation"]])
             context = "Question routing: " + str({"relation": routing["relation"],
                          "blockers": routing.get("blockers", []),
                          "unsupported": routing.get("unsupported", [])}) + "\nClarify unresolved business semantics before a governed answer.\n\n" + context
@@ -81,6 +83,7 @@ def _eval_domain(ncr, domain, status, model):
         on = grade_answer(seed.expected, on_answer, judge_fn, method=method)
         rows.append({"question": seed.question, "kind": seed.kind, "off": off.status,
                      "on": on.status, "on_reason": on.reason, "routing": routing["relation"],
+                     "flags": flags,
                      "off_components": off.components, "on_components": on.components,
                      **({"error": failures[0]} if failures else {})})
     if truncated:

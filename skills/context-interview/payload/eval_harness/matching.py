@@ -219,6 +219,15 @@ def contested(reference, terms):
                  {text_key(w) for w in [t["term"], *t.get("aliases", [])]}), None)
 
 
+def _contradict(expectations):
+    """True only for contradictions code can prove; differently worded prose is not one."""
+    kinds = {e.get("kind") for e in expectations}
+    entities = {stable(e.get("entity")) for e in expectations if e.get("kind") == "semantic_entity"}
+    required, forbidden = ({text_key(item) for e in expectations for item in e.get(key) or []
+                            if isinstance(item, str)} for key in ("must_include", "must_exclude"))
+    return ("negative" in kinds and len(kinds) > 1) or len(entities) > 1 or bool(required & forbidden)
+
+
 def match_question(ir, domain, definitions, seeds, *, candidates=None, exclude=(), terms=None):
     """Match a question to seeds; expected outputs never influence identity.
 
@@ -226,6 +235,7 @@ def match_question(ir, domain, definitions, seeds, *, candidates=None, exclude=(
     exclude supports leave-one-out evaluation (also excludes that seed's variants).
     terms are optional contested-term records. An IR that still carries the bare
     word has not applied a rule yet, so it returns every choice, never one metric.
+    `blockers` stop a governed answer; `review` holds notes for a person and does not.
     """
     if isinstance(ir, dict) and "parts" in ir:
         return {"relation": "decomposes", "parts": [
@@ -247,7 +257,7 @@ def match_question(ir, domain, definitions, seeds, *, candidates=None, exclude=(
             return {"relation": "ambiguous", "candidates": sorted(viable), "seeds": [], "blockers": ["analyst_selection_required"]}
     query = normalize(ir, domain, definitions)
     result = {"relation": query.state, "target": query.target, "ir": query.ir,
-              "candidates": query.candidates, "seeds": [], "blockers": query.blockers,
+              "candidates": query.candidates, "seeds": [], "blockers": query.blockers, "review": [],
               "unsupported": query.unsupported}
     if query.state != "resolved":
         return result
@@ -266,8 +276,8 @@ def match_question(ir, domain, definitions, seeds, *, candidates=None, exclude=(
                           "same_metric_new_slice" if same_target else
                           "related_only")
     if related:
-        expectations = {stable(s.get("expected", {})) for s in related
-                        if s.get("expected", {}).get("kind") != "value_at_snapshot"}
+        expectations = [s.get("expected", {}) for s in related]
+        shapes = {stable(e) for e in expectations if e.get("kind") != "value_at_snapshot"}
         # Snapshot numbers only conflict for the identical pinned date and window.
         snapshots = {}
         for seed in related:
@@ -276,8 +286,10 @@ def match_question(ir, domain, definitions, seeds, *, candidates=None, exclude=(
                 scope = stable([expected.get("as_of"), seed.get("ir", {}).get("time_window"),
                                 seed.get("ir", {}).get("parameters")])
                 snapshots.setdefault(scope, set()).add(stable(expected))
-        if len(expectations) > 1 or any(len(v) > 1 for v in snapshots.values()):
+        if _contradict(expectations) or any(len(v) > 1 for v in snapshots.values()):
             result["blockers"].append("ground_truth_conflict")
+        elif len(shapes) > 1:
+            result["review"].append("ground_truth_wording_differs")
         if all(s.get("effective_status", s.get("status", "draft")) != "confirmed" for s in related):
             result["blockers"].append("matched_seeds_not_confirmed")
         if any(s.get("expected", {}).get("kind") == "negative" for s in related):

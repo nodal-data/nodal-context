@@ -48,8 +48,25 @@ def run():
     assert not match_question(a, "sales", definitions, [seed], exclude=["seed:one"])["seeds"]
     assert match_question({"parts": [a, {"metric": "missing"}]}, "sales", definitions, [seed])["relation"] == "decomposes"
     assert match_question(a, "sales", definitions, [seed], candidates=["sales.orders", "sales.new_orders"])["relation"] == "ambiguous"
-    conflict = deepcopy(seed); conflict["id"] = "seed:two"; conflict["expected"]["must_include"] = ["B"]
-    assert "ground_truth_conflict" in match_question(a, "sales", definitions, [seed, conflict])["blockers"]
+    def pair(first, second):
+        found = match_question(a, "sales", definitions, [
+            {**seed, "expected": first}, {**seed, "id": "seed:two", "expected": second}])
+        return "ground_truth_conflict" in found["blockers"], found["review"]
+    shape = {"kind": "sql_shape", "must_include": ["Distinct real customers"]}
+    snapshot = {"kind": "value_at_snapshot", "value": 1, "as_of": "2026-10-01"}
+    assert pair(shape, shape) == (False, [])
+    # Different wording is a note for a person; it must not block an answer.
+    assert pair(shape, {"kind": "sql_shape", "must_include": ["COUNT(DISTINCT customer_id)"]}) == (
+        False, ["ground_truth_wording_differs"])
+    assert pair(shape, snapshot) == (False, [])
+    assert pair(snapshot, {**snapshot, "value": 2, "as_of": "2026-11-01"}) == (False, [])
+    # Contradictions code can prove still block.
+    assert pair(snapshot, {**snapshot, "value": 2}) == (True, [])
+    assert pair(shape, {"kind": "negative", "reason": "unresolved_semantics"}) == (True, [])
+    assert pair(snapshot, {"kind": "negative", "reason": "lack_data"}) == (True, [])
+    assert pair(shape, {"kind": "sql_shape", "must_exclude": ["distinct real customers"]}) == (True, [])
+    assert pair({"kind": "semantic_entity", "entity": "customer"},
+                {"kind": "semantic_entity", "entity": "account"}) == (True, [])
     different = deepcopy(seed); different["ir"] = {"metric": "new_orders"}
     assert match_question(a, "sales", definitions, [different])["relation"] == "related_only"
     # Without a comparable seed for this target, include orientation regardless
