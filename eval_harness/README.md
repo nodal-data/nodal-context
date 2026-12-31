@@ -34,7 +34,10 @@ prompt cache instead of re-paying for the context.
 Bring your own credentials: `ANTHROPIC_API_KEY`, or Workload Identity Federation, which
 needs no stored key (`ANTHROPIC_FEDERATION_RULE_ID`, `ANTHROPIC_ORGANIZATION_ID` and
 `ANTHROPIC_IDENTITY_TOKEN_FILE`). An API key wins if both are set. With neither, the run
-skips gracefully so CI stays green without computing a delta. One-shot customer regression is also local:
+skips gracefully so CI stays green without computing a delta.
+
+If a Claude call fails or its reply is cut off, that question is skipped, the report gives
+the reason, and the run continues. If that leaves nothing graded, the run exits 1. One-shot customer regression is also local:
 
 ```bash
 python3 scripts/regress.py --root <context-root> \

@@ -10,8 +10,12 @@ import json
 import os
 
 MODEL = "claude-opus-4-8"
-MAX_TOKENS = 4096
+MAX_TOKENS = 16000          # shared by thinking and the answer
 MAX_CONTEXT_CHARS = 24000   # bound the injected context so a huge domain can't blow up the call
+
+
+class ReplyError(RuntimeError):
+    """A Claude call gave no usable reply. The message never carries reply text."""
 
 
 def available() -> bool:
@@ -31,16 +35,24 @@ def _client():
 
 def _structured_call(system, content, schema, model):
     """content: a plain string, or a list of content blocks (for cache_control)."""
-    resp = _client().messages.create(
-        model=model,
-        max_tokens=MAX_TOKENS,
-        system=system,
-        thinking={"type": "adaptive"},
-        output_config={"format": {"type": "json_schema", "schema": schema}},
-        messages=[{"role": "user", "content": content}],
-    )
-    text = next(b.text for b in resp.content if b.type == "text")
-    return json.loads(text)
+    import anthropic
+    try:
+        resp = _client().messages.create(
+            model=model,
+            max_tokens=MAX_TOKENS,
+            system=system,
+            thinking={"type": "adaptive"},
+            output_config={"format": {"type": "json_schema", "schema": schema}},
+            messages=[{"role": "user", "content": content}],
+        )
+    except anthropic.AnthropicError as exc:
+        raise ReplyError(f"Claude call failed: {type(exc).__name__}") from exc
+    if resp.stop_reason != "end_turn":
+        raise ReplyError(f"Claude reply incomplete: stop_reason={resp.stop_reason}")
+    try:
+        return json.loads(next(b.text for b in resp.content if b.type == "text"))
+    except (StopIteration, ValueError):
+        raise ReplyError("Claude reply was not valid JSON: stop_reason=end_turn") from None
 
 
 # ----- generate ---------------------------------------------------------------
