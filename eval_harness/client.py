@@ -1,10 +1,11 @@
-"""Anthropic BYO-key wrapper — generate (answer a seed) and judge (grade the answer).
+"""Anthropic wrapper — generate (answer a seed) and judge (grade the answer).
 
-Mirrors the BYO-key pattern in .ci/suggest.py: gate on ANTHROPIC_API_KEY, fixed model,
+Runs on the customer's own credentials (an API key or Workload Identity Federation), fixed model,
 structured output. No warehouse: `generate` returns the SQL the model *would* run; `judge`
 grades that SQL's shape against the seed's `expected`. Tests monkeypatch `generate` /
 `judge` / `available`, so the anthropic SDK is imported lazily and only on a real call.
 """
+from functools import lru_cache
 import json
 import os
 
@@ -14,14 +15,23 @@ MAX_CONTEXT_CHARS = 24000   # bound the injected context so a huge domain can't 
 
 
 def available() -> bool:
-    return bool(os.environ.get("ANTHROPIC_API_KEY"))
+    """An API key, or the variables the SDK needs for Workload Identity Federation."""
+    env = os.environ.get
+    return bool(env("ANTHROPIC_API_KEY") or (
+        env("ANTHROPIC_FEDERATION_RULE_ID") and env("ANTHROPIC_ORGANIZATION_ID")
+        and (env("ANTHROPIC_IDENTITY_TOKEN_FILE") or env("ANTHROPIC_IDENTITY_TOKEN"))))
+
+
+@lru_cache(maxsize=1)
+def _client():
+    """One client per process: a federated identity token can be exchanged only once."""
+    import anthropic
+    return anthropic.Anthropic()
 
 
 def _structured_call(system, content, schema, model):
     """content: a plain string, or a list of content blocks (for cache_control)."""
-    import anthropic
-    client = anthropic.Anthropic()
-    resp = client.messages.create(
+    resp = _client().messages.create(
         model=model,
         max_tokens=MAX_TOKENS,
         system=system,
