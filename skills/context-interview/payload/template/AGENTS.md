@@ -83,3 +83,11 @@ Plaintext approved SQL stays ignored under `evals/verified/`; configured age/SOP
 ciphertext travels with the repository. Neither is answering context. Never serve
 `.nodal/`, queues, captures, runs or verification artifacts through generic context
 retrieval. See `AUTHORING.md` for verification and drift commands.
+
+
+## Commits
+
+Every commit body must include:
+Goal: What the user asked for and why, close to their own words. Not a summary of the diff.
+Decisions: Choices you made that the user did not specify, or "none".
+Unverified: Anything you did not test, or "none".

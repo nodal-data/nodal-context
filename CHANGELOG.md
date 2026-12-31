@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.8.2 — 2026-12-31
+
+- New context repositories' `AGENTS.md` now asks for a Goal, Decisions and Unverified
+  section in every commit body.
+
+Upgrade notes:
+
+- Support-file upgrades do not replace an existing `AGENTS.md`. To adopt the rule, copy
+  the "Commits" section from the template.
+
 ## 1.8.1 — 2026-12-31
 
 - Honor a governance block on a contested term even when the same block also covers one

@@ -46,3 +46,11 @@ generation; matching a seed does not transfer snapshot verification to a new dat
 - Runnable SQL to copy-paste. (`reference.md` query patterns encode *form*, with
   `<placeholders>`; approved plaintext SQL is ignored under `evals/verified/`, while
   encrypted `.sql.age`/`.sql.sops` answer keys may be committed for trusted evaluation.)
+
+
+## Commits
+
+Every commit body must include:
+Goal: What the user asked for and why, close to their own words. Not a summary of the diff.
+Decisions: Choices you made that the user did not specify, or "none".
+Unverified: Anything you did not test, or "none".
