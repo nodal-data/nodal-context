@@ -469,6 +469,8 @@ class Registry:
             out[node.id] = {
                 "kind": node.kind, "domain": node.domain, "name": node.data["name"],
                 "aliases": node.data.get("aliases", []), "alias_notes": node.data.get("alias_notes", []),
+                # Authored prose for question interpretation; never part of structural identity.
+                "definition": node.data.get("definition", node.data.get("description", "")),
                 "grain": node.data.get("grain", node.data.get("output", {}).get("grain", "")),
                 "dimensions": sorted(node.dimensions), "parameters": node.data.get("parameters", []),
                 "metrics": sorted(d for d in node.dependencies if d.startswith("metric:")),
@@ -482,6 +484,27 @@ class Registry:
                 "column_aliases": column_aliases, "ambiguous_columns": ambiguous_columns,
             }
         return out
+
+    def metric_reference(self, reference, domain):
+        """What a metric's columns and terms mean, for grading. None if it does not resolve.
+
+        Includes the metrics it is composed of, because their filters apply to it too.
+        """
+        node = self.resolve(reference, domain)
+        if node is None or node.kind != "metric":
+            return None
+        found, pending = {node.id}, [node]
+        while pending:
+            for dep in pending.pop().dependencies - found:
+                if dep.startswith("metric:") and dep in self.nodes:
+                    found.add(dep)
+                    pending.append(self.nodes[dep])
+        def record(key):
+            data = self.nodes[key].data
+            return {"id": key, **{k: data[k] for k in ("definition", "grain", "expression", "common_filters",
+                                                       "deterministic_form", "caveats") if data.get(k)}}
+        composed = [record(key) for key in sorted(found - {node.id})]
+        return {**record(node.id), **({"composed_of": composed} if composed else {})}
 
     def terms(self):
         """Contested terms with canonical metric IDs and per-rule readiness."""

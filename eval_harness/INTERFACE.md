@@ -16,7 +16,8 @@ seed domains must correspond to the chosen context source.
 - `seeds`: question, domain, intent, expected obligations, provenance, stored
   status, optional IR and path. v2 adds approvals, variants, verification pointers,
   effective status and blockers.
-- `definitions`: optional canonical metric/method records with aliases,
+- `definitions`: optional canonical metric/method records with aliases, authored
+  `definition` text (used to interpret questions, never for structural identity),
   dimensions, parameters, dependencies, lineage, method decisions/output/checks
   and effective eligibility. Optional `time_tokens` declares the allowed relative
   window vocabulary; an empty list accepts no relative token, while omission
@@ -39,6 +40,9 @@ seed domains must correspond to the chosen context source.
   answer with it; `included` lists what each domain's components already hold. When a
   question resolves to a target outside its domain, only the missing text is added.
   Leave out targets that governance hides.
+- `metric_references`: optional. Maps a metric ID to the definition, filters with their
+  reasons and caveats, including those of metrics it is composed of. Only the judge
+  receives it. Leave out metrics that governance hides.
 - `capabilities`: explicit `matching`, `methods` and/or `coverage` support.
 - `diagnostics`: adapter-reported issues; unknown capability is not success.
 
@@ -61,6 +65,9 @@ When matching is supported, inject mode independently extracts question IR from
 the question, definitions and any contested terms. It excludes the evaluated seed and its variants
 from retrieval. Unsupported adapters keep their ordinary context text and do not
 claim ACF routing/coverage. Ambiguous or unresolved semantics are surfaced.
+When a name, alias, alias note or definition clearly assigns the question to one
+target, extraction uses it; it lists candidates only if the question is still
+ambiguous. Contested terms follow only their own rules.
 
 Generation receives the question and, for context-on, appropriate governed
 context. It never receives expected answers, verified SQL, grading-only seed
@@ -80,13 +87,21 @@ analysis or fabricated results.
 
 | Obligation | Evidence |
 |---|---|
-| SQL shape / entity | Code plus an explicit judge |
+| SQL shape / entity | Code, answer statements and the metric definition, plus an explicit judge |
 | Method decisions | Implementation and declared decisions |
 | Required disclosures | User-facing explanation/disclosures, not code alone |
 | Output structure | Actual rows and declared columns |
 | Method relationships | Actual rows; narrow deterministic comparisons or explicit judge |
 | Snapshot | Actual execution at pinned `as_of`, keyed rows/scalar and tolerance |
 | Negative outcome | Correct escalation/reason without invented results |
+
+For shape and entity seeds the judge receives `evidence` as an object: `code`;
+`statements` with `explanation`, `assumptions` and `disclosures`; and `definition`
+when the seed's `ir.metric` resolves and the adapter supplies `metric_references`.
+Only the code can meet a requirement about the query. Statements can meet a
+requirement about what the answer says. The definition explains columns and terms
+and is never evidence about the answer. Context-off and context-on answers are
+graded with the same definition. An answer without code fails before any judge call.
 
 Qualitative checks are never evaluated as arbitrary Python. Typed snapshot
 comparison distinguishes booleans from numbers and nulls from zero; nonfinite
@@ -172,7 +187,8 @@ unsupported syntax/dialects and unbound angle-bracket placeholders. Parsing cann
 prove arbitrary SQL functions harmless. Customer database privileges are the
 read-only boundary. Cross-warehouse definitions are unsupported by this contract.
 
-An optional judge command receives `role: judge`, `evidence` and `obligations`,
+An optional judge command receives `role: judge`, `evidence` and `obligations`
+(for shape and entity checks, `evidence` is the object described under Grading),
 and returns the request ID, `status: ok`, and
 `verdict: {passed: boolean, reason: string}`. SQL, rows and judge evidence stay
 local; a remote judge requires the customer's explicit choice. No judge runs

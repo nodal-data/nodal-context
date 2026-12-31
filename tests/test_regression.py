@@ -23,6 +23,7 @@ r = json.load(sys.stdin)
 assert 'expected' not in r and 'value' not in r
 mode = sys.argv[1]
 if r['role'] == 'judge':
+    assert set(r['evidence']) == {'code', 'statements', 'definition'}, r['evidence']
     print(json.dumps({'request_id': r['request_id'], 'status': 'ok', 'verdict': {'passed': True}}))
     sys.exit()
 if mode == 'unsupported':

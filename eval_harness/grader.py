@@ -155,8 +155,20 @@ def _direct_check(check, rows):
     return None
 
 
-def grade_answer(expected, answer, judge_fn, *, method=None, execution=None):
+def _shape_evidence(answer, code, definition):
+    """What a shape/entity judge sees. Only code can prove what the query does."""
+    return {"code": code,
+            "statements": {"explanation": answer.get("explanation", ""),
+                           "assumptions": answer.get("assumptions", []),
+                           "disclosures": answer.get("disclosures", [])},
+            **({"definition": definition} if definition else {})}
+
+
+def grade_answer(expected, answer, judge_fn, *, method=None, execution=None, definition=None):
     """Grade an answer; execution is trusted customer evidence, never LLM claims.
+
+    definition: optional governed definition of the seed's metric. It tells the judge
+    what columns and terms mean; it is never evidence about the answer.
 
     execution: {status: 'ok', value?, rows?, columns?, as_of?}. No implicit runs.
     Generic callers may still pass legacy SQL strings through grade().
@@ -182,7 +194,7 @@ def grade_answer(expected, answer, judge_fn, *, method=None, execution=None):
     components = {}
     if kind in ("sql_shape", "semantic_entity") or expected.get("must_include") or expected.get("must_exclude"):
         code = answer.get("sql") or answer.get("python")
-        components["shape"] = (_judge(judge_fn, code, expected) if code else Result(FAIL, "no analysis implementation"))
+        components["shape"] = (_judge(judge_fn, _shape_evidence(answer, code, definition), expected) if code else Result(FAIL, "no analysis implementation"))
     if kind == "value_at_snapshot":
         if not execution or execution.get("status") != "ok":
             components["snapshot"] = Result(SKIPPED, "needs execution evidence (value_at_snapshot)")

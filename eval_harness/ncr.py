@@ -52,6 +52,7 @@ class NCR:
     capabilities: set = field(default_factory=set)
     diagnostics: list = field(default_factory=list)
     terms: list = field(default_factory=list)  # optional contested-term records
+    metric_references: dict = field(default_factory=dict)  # metric -> definition for the judge only
     linked_context: dict = field(default_factory=dict)  # target -> component -> {piece: text}
     included: dict = field(default_factory=dict)  # domain -> pieces its components already hold
 
