@@ -52,6 +52,8 @@ def run_tests():
         measured = run._eval_domain(ncr, "session-financials", "confirmed", "fictional-test-model")
         routed = [row for row in measured["seeds"] if "routing" in row]
         assert routed and all(row["routing"] == "unresolved" for row in routed)
+        assert all(row["flags"] for row in routed)
+        assert "Told to clarify before answering" in report.render([measured])
         assert any(context and "unknown_time_token" in context[:client.MAX_CONTEXT_CHARS] for context in generated_contexts)
     finally:
         ncr.context_for = original_context_for

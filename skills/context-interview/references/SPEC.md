@@ -418,8 +418,13 @@ ambiguity before matching. Equivalent requires identical structural identity;
 different filters, grain, dimension or parameter sets are a new slice. A changed
 cohort selector must also change the resolved metric set where appropriate.
 Unsupported dimensions are gaps, and blocked definitions cannot be answered as
-governed merely because an equivalent seed exists. Conflicting equivalent seed
-expectations require review. Similarity only proposes nearby seeds.
+governed merely because an equivalent seed exists. Equivalent seeds that contradict
+each other block an answer (`ground_truth_conflict`): different values for the same
+snapshot date and window, an answer against an escalation, different entities, or an
+item one seed requires and another forbids. Seeds that only word their expectations
+differently get a review note (`ground_truth_wording_differs`), which does not block:
+code cannot tell a paraphrase from a contradiction in prose, so a person must check.
+Similarity only proposes nearby seeds.
 
 Coverage has three separate levels: definition, slicing and verification. A
 confirmed deterministic form is “defined, not expressible.” Slicing cells include

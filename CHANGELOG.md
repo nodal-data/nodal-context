@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.8.5 — 2026-12-31
+
+- Several seeds for one metric no longer block an answer just because their expectations
+  are worded differently. That is now a review note, `ground_truth_wording_differs`.
+- `ground_truth_conflict` still blocks contradictions code can prove: different values for
+  the same snapshot date and window, an answer against an escalation, different entities,
+  or an item one seed requires and another forbids.
+- The eval report lists the questions Claude was told to clarify, with the flags it saw.
+
+Upgrade notes:
+
+- A contradiction written only in prose no longer blocks. Review seeds that get the new note.
+
 ## 1.8.4 — 2026-12-31
 
 - One failed or cut-off Claude reply no longer ends an eval run and loses its results. That
