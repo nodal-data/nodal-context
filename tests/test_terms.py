@@ -1,5 +1,6 @@
 """Contested terms: validation, readiness, impact and every reader's output."""
 from copy import deepcopy
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 import json
 import sys
@@ -11,7 +12,7 @@ for entry in (ROOT, ROOT / ".ci", ROOT / "scripts"):
     sys.path.insert(0, str(entry))
 from acf_fixtures import context, domain, metric, seed, write
 from acf_runtime import load_context
-from acf_runtime.governance import context_files, object_digests
+from acf_runtime.governance import append_event, context_files, object_digests
 from acf_runtime.impact import lineage_impact, path_impact
 from acf_runtime.matching import match_registry
 from acf_runtime.observed_review import documents
@@ -20,6 +21,7 @@ from acf_runtime.status import resolve_status
 from eval_harness import client
 from eval_harness.adapters.acf import build_ncr
 import compile_skill
+import governance_github
 import suggest
 import validate
 
@@ -163,6 +165,49 @@ def run():
             r.nodes[key].local_blockers.add("stale:cascade")
         resolve_status(r.nodes)
         assert r.terms()[0]["default"]["ready"] and not r.terms()[0]["by_team"]["accounts"]["ready"]
+        # The same through the ledger: `roots` tells a revoked term from a cascaded one.
+        def rules(targets, **extra):
+            def authority(request):
+                now = datetime.now(timezone.utc)
+                times = {"checked_at": now.isoformat(), "expires_at": (now + timedelta(minutes=5)).isoformat()}
+                bound = {"revision": request["revision"], "content_digest": request["content_digest"]}
+                events = append_event([], "approve", **bound, branch="main", review=["r"], checks=["c"], protection="p")
+                events = append_event(events, "block", targets=targets, reason="test", source_evidence={"s": 1}, **extra)
+                return {"version": 1, "nonce": request["nonce"], "approval_branch": "main", **times, "events": events,
+                        "freshness": {**bound, **times, "sources": {s: {"status": "checked", "revision": "1", "digest": "d"}
+                                                                    for s in request["sources"]}}}
+            with patch("acf_runtime.governance.revision", return_value="a" * 40):
+                governed = load_context(root, branch_test=False, authority=authority)
+            assert governed.governance["freshness_state"] == "stale", governed.governance
+            term = governed.terms()[0]
+            return term["default"]["ready"], term["by_team"]["accounts"]["ready"]
+        both = [NET, "term:takings"]
+        assert rules(both, roots=both) == (False, False)
+        assert rules(both, roots=["term:takings"]) == (False, False)
+        assert rules(both, roots=[NET]) == (True, False)
+        assert rules(both) == (True, False)  # events written before `roots`
+        assert rules(["term:takings"]) == (False, False)
+        assert rules(["*"]) == (False, False)
+        for bad in ([GROSS], "term:takings"):
+            try:
+                append_event([], "block", targets=both, roots=bad, reason="test", source_evidence={"s": 1})
+            except ValueError:
+                continue
+            raise AssertionError("roots outside targets accepted")
+        # The drift command records which targets changed and which only depend on them.
+        write(root, "domains/market/metrics/net_takings.yaml", metric("net_takings",
+              lineage=[{"source": "dbt", "models": ["refunds"]}]))
+        report = Path(td) / "report.json"
+        report.write_text(json.dumps({"impact": lineage_impact(load_context(root), {("dbt", "refunds")})}))
+        state = {"approval_branch": "main", "events": [], "freshness": {}}
+        with patch.object(governance_github, "repository", return_value="o/r"), \
+                patch.object(governance_github, "revision", return_value="a" * 40), \
+                patch.object(governance_github, "read_store", return_value=(state, "sha")), \
+                patch.object(governance_github, "write_store") as store:
+            assert governance_github.main(["drift", "--root", str(root), "--report", str(report)]) == 0
+        event = store.call_args.args[1]["events"][-1]
+        assert event["roots"] == [NET] and {NET, "term:takings"} <= set(event["targets"])
+        write(root, "domains/market/metrics/net_takings.yaml", metric("net_takings"))
         # Without approval evidence nothing is ready, exactly like metrics.
         governed = load_context(root, branch_test=False, authority=lambda _: {})
         assert not governed.terms()[0]["default"]["ready"] and governed.terms()[0]["approval_state"] == "unavailable"

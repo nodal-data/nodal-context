@@ -281,7 +281,9 @@ or ask.
 
 Rules follow the same approval as metrics. A rule that points to a draft or blocked
 metric is not ready: do not apply it, and do not fall back to another rule. Ask. A
-blocked choice does not disable a rule that points to a different, ready metric.
+blocked choice does not disable a rule that points to a different, ready metric. A
+governance block that lists the term in `roots`, or targets it without any of its
+choices, disables all of its rules.
 
 Validation rejects unknown fields, metrics and teams; a default or team rule outside
 `choices`; a term or alias repeated in any case; and a term or alias that is a
@@ -910,7 +912,8 @@ mode, for ACF exports. Plain exported text cannot enforce revocation.
 
 `context-drift` writes an append-only block event to the authority ref before
 publishing any repair proposal. It records target IDs, source evidence, revision
-and reason. Dependency propagation blocks metrics, methods, patterns and seeds.
+and reason. `roots` lists the targets that changed themselves; the others are blocked
+through a dependency. Dependency propagation blocks metrics, methods, patterns and seeds.
 A source that cannot be checked blocks certification too. Periodic source checks expire in
 24 hours; live authority responses expire in five minutes. Source checks run on
 each approval-branch push as well as dispatch and schedule, so a merge does not

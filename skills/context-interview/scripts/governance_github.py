@@ -211,12 +211,14 @@ def main(argv=None):
                 raise ValueError("drift requires a checked report")
             report = json.loads(args.report.read_text())
             targets = [item["id"] for item in report["impact"]["objects"]]
+            # Which targets changed themselves; the rest are blocked through a dependency.
+            roots = sorted(set(report["impact"].get("roots", [])) & set(targets))
             if report.get("unchecked_sources"):
                 targets = ["*"]
             evidence = {"report_digest": digest(report), "revision": sha,
                         "source_changes": report.get("changes", []), "unchecked": report.get("unchecked_sources", [])}
             if targets:
-                events = append_event(events, "block", targets=targets, reason="source drift or unavailable source check",
+                events = append_event(events, "block", targets=targets, roots=roots, reason="source drift or unavailable source check",
                                       source_evidence=evidence, revision=sha, recorded_at=now)
             # Never infer currency from a successful exit without actual source evidence.
             state["last_source_check_run"] = os.environ.get("GITHUB_RUN_ID")
