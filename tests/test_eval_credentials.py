@@ -34,7 +34,7 @@ def run():
     class Anthropic:
         def __init__(self):
             created.append(self)
-            reply = SimpleNamespace(content=[SimpleNamespace(type="text", text='{"ok": true}')])
+            reply = SimpleNamespace(stop_reason="end_turn", content=[SimpleNamespace(type="text", text='{"ok": true}')])
             self.messages = SimpleNamespace(create=lambda **_: reply)
 
     client._client.cache_clear()

@@ -12,16 +12,29 @@ import sys
 from pathlib import Path
 
 from . import adapters, client, report, seeds as seeds_mod
-from .grader import SKIPPED, grade_answer
+from .client import ReplyError
+from .grader import FAIL, PASS, SKIPPED, grade_answer
 from .matching import match_question, resolve
 from dataclasses import asdict
 
 
 def _eval_domain(ncr, domain, status, model):
     """Generate independently of seed answers; grade components with honest skips."""
-    judge_fn = lambda evidence, expected: client.judge(evidence, expected, model)
-    rows, truncated = [], False
+    rows, truncated, failures = [], False, []
+
+    def judge_fn(evidence, expected):
+        try:
+            return client.judge(evidence, expected, model)
+        except ReplyError as exc:
+            failures.append(str(exc))
+            raise
+
+    def not_graded(seed, reason):
+        rows.append({"question": seed.question, "kind": seed.kind, "off": SKIPPED,
+                     "on": SKIPPED, "on_reason": reason, "error": reason})
+
     for seed in ncr.seeds_for(domain, status):
+        failures.clear()
         method = None
         if seed.ir.get("method"):
             matches = resolve(seed.ir["method"], seed.domain, "method", ncr.definitions, aliases=False)
@@ -46,6 +59,9 @@ def _eval_domain(ncr, domain, status, model):
                                for s in ncr.seeds if s.path != seed.path]
                 routing = match_question(extracted["ir"], domain, ncr.definitions, other_seeds,
                                          candidates=extracted.get("candidates"), terms=ncr.terms)
+            except ReplyError as exc:  # a lost reply says nothing about the context
+                not_graded(seed, str(exc))
+                continue
             except Exception:
                 routing = {"relation": "unresolved", "blockers": ["IR extraction unavailable"]}
         targets = [r["target"] for r in (routing, *routing.get("parts", [])) if r.get("target")]
@@ -55,13 +71,18 @@ def _eval_domain(ncr, domain, status, model):
                          "blockers": routing.get("blockers", []),
                          "unsupported": routing.get("unsupported", [])}) + "\nClarify unresolved business semantics before a governed answer.\n\n" + context
         truncated |= len(context) > client.MAX_CONTEXT_CHARS
-        off_answer = client.generate(seed.question, None, model)
-        on_answer = client.generate(seed.question, context, model)
+        try:
+            off_answer = client.generate(seed.question, None, model)
+            on_answer = client.generate(seed.question, context, model)
+        except ReplyError as exc:
+            not_graded(seed, str(exc))
+            continue
         off = grade_answer(seed.expected, off_answer, judge_fn, method=method)
         on = grade_answer(seed.expected, on_answer, judge_fn, method=method)
         rows.append({"question": seed.question, "kind": seed.kind, "off": off.status,
                      "on": on.status, "on_reason": on.reason, "routing": routing["relation"],
-                     "off_components": off.components, "on_components": on.components})
+                     "off_components": off.components, "on_components": on.components,
+                     **({"error": failures[0]} if failures else {})})
     if truncated:
         print(f"eval_harness: WARNING: domain {domain!r} context was truncated; results may understate context.", file=sys.stderr)
     return {"domain": domain, "drafts": ncr.draft_count(domain) if status != "draft" else 0, "context_truncated": truncated,
@@ -127,6 +148,12 @@ def main(argv=None):
     print(text)
     if args.out:
         Path(args.out).write_text(text)
+    rows = [row for result in results for row in result["seeds"]]
+    failed = sum("error" in row for row in rows)
+    if failed and not any(row["on"] in (PASS, FAIL) for row in rows):
+        print(f"eval_harness: ERROR: no questions could be graded; Claude calls failed for {failed}.",
+              file=sys.stderr)
+        return 1
     return 0
 
 

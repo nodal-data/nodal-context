@@ -32,6 +32,7 @@ jobs:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}   # BYO key; no key -> graceful skip
           NODAL_CHANGED_DOMAINS: ${{ steps.changed.outputs.domains }}
         run: |
+          set -o pipefail           # a failed run must not look green behind tee
           python -m eval_harness.run \
             --adapter acf \
             --domains "$NODAL_CHANGED_DOMAINS" \

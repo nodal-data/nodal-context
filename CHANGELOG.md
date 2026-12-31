@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.8.4 — 2026-12-31
+
+- One failed or cut-off Claude reply no longer ends an eval run and loses its results. That
+  question is skipped, and the report lists it with the reason the reply stopped.
+- The eval reply limit is now 16,000 tokens, up from 4,096. Thinking counts toward it.
+- An eval run exits 1 when Claude calls failed and no question could be graded.
+
+Upgrade notes:
+
+- The shipped `eval-delta` workflow now sets `pipefail`, so a failed eval fails the job.
+  Before, piping the report through `tee` hid the exit code. Existing repositories need
+  this line in their own copy.
+
 ## 1.8.3 — 2026-12-31
 
 - The eval harness runs with Workload Identity Federation as well as an API key, so CI

@@ -55,6 +55,10 @@ def render(domain_results):
             out += ["", "Still wrong with context on (the punch-list):"]
             for seed in punch:
                 out.append(f'  • "{seed["question"]}"  {(seed.get("on_reason") or "").strip()}  [{seed["kind"]}]')
+        errors = [s for s in seeds if s.get("error")]
+        if errors:
+            out += ["", "Not fully graded because a Claude call failed:"]
+            out += [f'  • "{seed["question"]}"  {seed["error"]}' for seed in errors]
         out.append("")
     if len(out) <= 2:
         out.append("_No domains evaluated._")
